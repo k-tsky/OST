@@ -33,3 +33,4 @@ A full manual on how to use the Typst template can be found in [template-manual.
 - [English WoS](https://quizlet.com/user/katharina_tschirky/folders/english-the-world-of-science?funnelUUID=d8972387-b748-40e7-b3ef-06a1b7a43259)
 - [SEP2](https://quizlet.com/ch/1144325670/sep2-theoriefragen-flash-cards/)
 - [Dsys](https://quizlet.com/ch/1189725259/dsys-flash-cards/?i=3cump9&x=1jqt)
+- [NiSec](https://quizlet.com/ch/1241115913/nisec-flash-cards/?i=3cump9&x=1jqt)
