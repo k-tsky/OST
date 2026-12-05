@@ -72,7 +72,7 @@
   }
 
   // Base text settings
-  set text(font: "Calibri", size: 11pt, lang: lang, region: region)
+  set text(font: "Carlito", size: 11pt, lang: lang, region: region)
   show link: set text(fill: text_color)
   project_lang_state.update(lang)
 

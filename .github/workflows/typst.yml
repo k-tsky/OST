@@ -23,6 +23,12 @@ jobs:
 
       - uses: typst-community/setup-typst@v5
 
+      - name: Install Carlito font
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes fonts-crosextra-carlito
+          fc-cache -f
+
       - name: Compile PDFs
         shell: bash
         run: |
