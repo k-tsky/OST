@@ -4,5 +4,8 @@
   authors: ("Katharina Tschirky"),
 )
 
-#include "Week01.typ"
+#include "01_Introduction.typ"
 #pagebreak()
+#include "02_SR-MPLS.typ"
+#pagebreak()
+#include "03_SR-PCE_SDN.typ"
