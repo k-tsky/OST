@@ -53,7 +53,7 @@
   )
 
   set text(
-    font: "Carlito",
+    font: ("Carlito", "Calibri"),
     size: 5pt,
     lang: lang,
     region: region,
@@ -113,7 +113,7 @@
     align(center, it)
   }
   show link: set text(fill: black)
-  show raw: set text(font: "Carlito", size: 4.8pt)
+  show raw: set text(font: ("Carlito", "Calibri"), size: 4.8pt)
 
   columns(6, gutter: gutter)[
     #body

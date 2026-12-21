@@ -20,16 +20,56 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Select affected PDFs
+        id: select
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            BASE=$(git merge-base "$BASE" HEAD)
+          fi
+          # New branches and rewritten histories may have no usable baseline.
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git hash-object -t tree -w /dev/null)
+          fi
+          git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
+          mapfile -d '' -t changed < "$RUNNER_TEMP/changed"
+
+          while IFS= read -r -d '' file; do
+            dir=${file%/*}
+            template=template.typ
+            if [[ "${file,,}" == */cheatsheet.typ ]]; then
+              template=template-cheatsheet.typ
+            fi
+            for path in "${changed[@]}"; do
+              case "$path" in
+                "$dir"/*.typ|"$dir"/img/*|"$dir"/*/img/*|"$template"|img/*)
+                  printf '%s\0' "./$file"
+                  break ;;
+              esac
+            done
+          done < <(git ls-files -z ':(icase,glob)**/summary.typ' ':(icase,glob)**/cheatsheet.typ' \
+            ':!.github/**' ':!out/**') > "$RUNNER_TEMP/targets"
+          if [[ -s "$RUNNER_TEMP/targets" ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: typst-community/setup-typst@v5
+        if: steps.select.outputs.build == 'true'
 
       - name: Install Carlito font
+        if: steps.select.outputs.build == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes fonts-crosextra-carlito
-          fc-cache -f
 
       - name: Compile PDFs
+        if: steps.select.outputs.build == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -38,14 +78,10 @@ jobs:
             output="${file%.typ}.pdf"
             typst compile --root . "$file" "$output"
             git add -- "$output"
-          done < <(find . -type f \( -iname "summary.typ" -o -iname "cheatsheet.typ" \) \
-            -not -path "./.git/*" \
-            -not -path "./.github/*" \
-            -not -path "./out/*" \
-            -print0)
+          done < "$RUNNER_TEMP/targets"
 
       - name: Commit updated PDFs
-        if: github.event_name == 'push' && github.ref_type == 'branch'
+        if: steps.select.outputs.build == 'true' && github.event_name == 'push' && github.ref_type == 'branch'
         shell: bash
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
@@ -61,6 +97,7 @@ jobs:
           git push origin "HEAD:refs/heads/$TARGET_BRANCH"
 
       - uses: actions/upload-artifact@v7
+        if: steps.select.outputs.build == 'true'
         with:
           name: typst-pdfs
           path: |
