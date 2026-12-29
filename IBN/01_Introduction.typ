@@ -28,7 +28,6 @@ A set of operational goals (that a network should meet) and outcomes (that a net
     - Ensure reliable network access for customers XY's London office to their corporate network.
     - Prioritize traffic fro the 'zoom' application
     - Only allow secure connections to bad-site.com
-    - 
   ],
   [
     *How*
